@@ -1,5 +1,7 @@
 # StudyAI Web
 
+**Live:** https://aakashpadhiyar.github.io/studyai-web/
+
 <img src="assets/logo.png" alt="StudyAI" width="320">
 
 The web version of [StudyAI](https://aakashpadhiyar.github.io/): upload a book, chat with an AI tutor that answers **from your pages** in **English, हिन्दी or ગુજરાતી**. Everything runs in your browser; your books stay in your browser's storage.
