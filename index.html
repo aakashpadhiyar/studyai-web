@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyAI – AI tutor for your books (English, हिन्दी, ગુજરાતી)</title>
+<meta name="description" content="Upload a PDF or a photo of a page and chat with an AI tutor that answers from your book in English, Hindi or Gujarati.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-512.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <a class="brand" href="./" aria-label="StudyAI home"><img src="assets/icon.svg" alt="" width="36" height="36"><span>Study<b>AI</b></span></a>
+    <button class="btn primary" id="newGeneral">💬 <span data-i18n="generalQa"></span></button>
+    <button class="btn" id="addBook">＋ <span data-i18n="uploadBook"></span></button>
+
+    <h6 data-i18n="booksLabel"></h6>
+    <ul class="list" id="books"></ul>
+    <h6 data-i18n="history"></h6>
+    <ul class="list" id="sessions"></ul>
+
+    <div class="side-foot">
+      <div class="seg" role="group" aria-label="Language" id="langs">
+        <button data-lang="en">EN</button><button data-lang="hi" lang="hi">हिं</button><button data-lang="gu" lang="gu">ગુ</button>
+        <button id="themeBtn" data-i18n-title="theme" title="Theme" aria-label="Theme">◐</button>
+      </div>
+      <div class="dev"><span data-i18n="developedBy"></span><a href="https://aakashpadhiyar.github.io/" target="_blank" rel="noopener">aakashpadhiyar</a></div>
+    </div>
+  </aside>
+
+  <main>
+    <header class="top">
+      <button class="icon-btn" id="menu" data-i18n-title="menu" aria-label="Menu">☰</button>
+      <h1 id="title">StudyAI</h1>
+      <select id="chapter" aria-label="Chapter" hidden></select>
+      <button class="btn small" id="newChat" data-i18n-title="newChat" hidden>＋ <span data-i18n="newChat"></span></button>
+    </header>
+
+    <section id="home">
+      <div class="hero">
+        <h2 data-i18n="tagline"></h2>
+        <p class="sub">PDF · photo · text &nbsp;→&nbsp; ask, learn, quiz — <span lang="hi">हिन्दी</span> · <span lang="gu">ગુજરાતી</span> · English</p>
+      </div>
+
+      <label class="drop" id="drop" tabindex="0">
+        <input type="file" id="file" accept=".pdf,application/pdf,image/*,.txt,.md,text/plain" hidden>
+        <span class="drop-icon">📚</span>
+        <b data-i18n="dropTitle"></b>
+        <small data-i18n="dropHint"></small>
+      </label>
+      <div class="progress" id="progress" hidden><div class="bar"><i id="bar"></i></div><p id="progressText"></p></div>
+
+      <details class="paste">
+        <summary data-i18n="pasteToggle"></summary>
+        <input id="pasteTitle" data-i18n-placeholder="titlePh" maxlength="80">
+        <textarea id="pasteText" rows="6" data-i18n-placeholder="pastePh"></textarea>
+        <button class="btn primary" id="pasteAdd" data-i18n="addBtn"></button>
+      </details>
+
+      <div class="stats" id="stats"></div>
+      <h3 data-i18n="recentBooks"></h3>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <section id="chat" hidden>
+      <div id="msgs" aria-live="polite"></div>
+      <div class="quick" id="quick"></div>
+      <form id="composer">
+        <textarea id="input" rows="1" maxlength="4000"></textarea>
+        <button type="button" class="icon-btn" id="mic" data-i18n-title="mic" aria-label="Speak" hidden>🎤</button>
+        <button class="btn primary" id="sendBtn" data-i18n="send"></button>
+      </form>
+    </section>
+  </main>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" integrity="sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F" crossorigin="anonymous"></script>
+<script src="js/i18n.js"></script>
+<script src="js/docs.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 140" role="img" aria-label="StudyAI">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#162040"/><stop offset="1" stop-color="#080C18"/></linearGradient>
+    <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5CE5FF"/><stop offset="1" stop-color="#0099CC"/></linearGradient>
+  </defs>
+  <g transform="translate(6 6) scale(.25)">
+    <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+    <path d="M256 366C206 332 138 328 94 346V196c44-18 112-14 162 20z" fill="url(#pg)"/>
+    <path d="M256 366c50-34 118-38 162-20V196c-44-18-112-14-162 20z" fill="url(#pg)" opacity=".78"/>
+    <path d="M256 216v150" stroke="#080C18" stroke-width="8"/>
+    <path d="M120 232c34-8 78-4 112 14M120 268c34-8 78-4 112 14" fill="none" stroke="#080C18" stroke-width="9" stroke-linecap="round" opacity=".35"/>
+    <path d="M256 70l15 41 41 15-41 15-15 41-15-41-41-15 41-15z" fill="#F59E0B"/>
+    <circle cx="352" cy="96" r="9" fill="#7C3AED"/><circle cx="168" cy="112" r="7" fill="#7C3AED" opacity=".8"/>
+  </g>
+  <text x="152" y="88" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="68" font-weight="800" letter-spacing="-1.5" fill="#0F1628">Study<tspan fill="#0099CC">AI</tspan></text>
+  <text x="155" y="118" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" font-weight="600" letter-spacing="2.5" fill="#64748B">AI TUTOR · EN · हिं · ગુ</text>
+</svg>
