@@ -4,7 +4,7 @@
 //     capped at ~1500 tokens/reply and 1 reply per 45 s. Fine for chat replies, slow for back-to-back messages.
 window.AI = (() => {
   // Paste the deployed Cloudflare Worker URL here (the same Worker as the Trip Planner; see README).
-  const WORKER = '';
+  const WORKER = 'https://trip-planner-ai.aakashpadhiyar.workers.dev';
   // Chat latency measured via Kilo: nemotron-3.5-lightning ~7 s, kilo-auto/free (routes to a large reasoning model) 40-55 s.
   const KILO_MODELS = ['nvidia/nemotron-3.5-lightning:free', 'kilo-auto/free'];
   const KILO = {name: 'Kilo free', max: 2500};

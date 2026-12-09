@@ -46,7 +46,7 @@ Tried in order, with automatic fallback:
 
 ### GitHub Pages / hosting
 
-The hosted site works out of the box through the Pollinations fallback (a reply can take up to ~45 s if you sent one just before). For the faster Kilo path (about 7 s), deploy the free Cloudflare Worker from the [Trip Planner repo](https://github.com/aakashpadhiyar/trip-planner/tree/main/worker) (one Worker serves both apps):
+The hosted site uses a free Cloudflare Worker (`https://trip-planner-ai.aakashpadhiyar.workers.dev`, shared with Trip Planner) to reach the Kilo gateway, about 3–10 s per reply; if it is down the app falls back to Pollinations (up to ~45 s). To deploy your own Worker, use the one in the [Trip Planner repo](https://github.com/aakashpadhiyar/trip-planner/tree/main/worker) (one Worker serves both apps):
 
 ```bash
 cd worker && npx wrangler login && npx wrangler deploy
