@@ -1,6 +1,6 @@
 // AI layer. Providers are free and keyless, tried in order:
 //  1. Kilo free gateway via a proxy: local `node server.js` (/ai) or the shared Cloudflare Worker (WORKER).
-//  2. Pollinations direct from the browser: works from file:// and localhost only (it rejects websites with 403),
+//  2. Pollinations direct from the browser: works from the hosted site but returns 403 from localhost / file:// pages,
 //     capped at ~1500 tokens/reply and 1 reply per 45 s. Fine for chat replies, slow for back-to-back messages.
 window.AI = (() => {
   // Paste the deployed Cloudflare Worker URL here (the same Worker as the Trip Planner; see README).
@@ -77,7 +77,7 @@ ${context}
       await new Promise(ok => setTimeout(ok, (wait + 1) * 1000));
       return call(p, messages, onWait, true);
     }
-    if (r.status === 403) throw new Error(`${p.name} blocks requests from websites. Run the app locally with \`node server.js\`, or deploy the Cloudflare Worker (see README).`);
+    if (r.status === 403) throw new Error(`${p.name} rejected this page (it blocks localhost and file:// pages). Run \`node server.js\` and open http://localhost:8765 to use the free Kilo AI instead.`);
     if (!r.ok) throw new Error(`${p.name} returned ${r.status}`);
     const text = ((await r.json()).choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
     if (!text) throw new Error(`${p.name} returned an empty reply`);

@@ -22,7 +22,7 @@ The web version of [StudyAI](https://aakashpadhiyar.github.io/): upload a book, 
 node server.js
 ```
 
-then open http://localhost:8765 (no install, no dependencies — Node 18+). You can also open `index.html` directly, but then replies go through the slower fallback provider (below).
+then open http://localhost:8765 (no install, no dependencies — Node 18+). Opening `index.html` directly or using another local server (e.g. `python3 -m http.server`) makes Pollinations answer 403, so chat shows an error — use `node server.js`.
 
 ```
 index.html
@@ -42,17 +42,17 @@ Tried in order, with automatic fallback:
 | Provider | How | Notes |
 |---|---|---|
 | **Kilo free gateway** — `nvidia/nemotron-3.5-lightning:free`, then `kilo-auto/free` | via `server.js` (`/ai`) or the Cloudflare Worker | Default. About 7 s per reply with the lightning model (the auto-routed model took 40–55 s in tests). The gateway sends no CORS headers, hence the proxy. |
-| **Pollinations** | direct from the browser | Fallback, works only from `file://` / localhost (from a website it answers `403 Missing Turnstile token`). 1 reply per 45 s per IP. |
+| **Pollinations** | direct from the browser | Fallback. Works from the hosted GitHub Pages site, but answers `403 Missing Turnstile token` from `localhost` / `file://` pages (use `node server.js` there). 1 reply per 45 s per IP, so back-to-back messages wait. |
 
 ### GitHub Pages / hosting
 
-A static site can't call these services directly, so it needs the free Cloudflare Worker from the [Trip Planner repo](https://github.com/aakashpadhiyar/trip-planner/tree/main/worker) (one Worker serves both apps):
+The hosted site works out of the box through the Pollinations fallback (a reply can take up to ~45 s if you sent one just before). For the faster Kilo path (about 7 s), deploy the free Cloudflare Worker from the [Trip Planner repo](https://github.com/aakashpadhiyar/trip-planner/tree/main/worker) (one Worker serves both apps):
 
 ```bash
 cd worker && npx wrangler login && npx wrangler deploy
 ```
 
-Paste the printed URL into `const WORKER = ''` in `js/ai.js`. Without it the hosted site loads, accepts books and reads them, but chat shows an error.
+Paste the printed URL into `const WORKER = ''` in `js/ai.js`.
 
 ## Limits (honest list)
 
