@@ -18,8 +18,12 @@
   const save = k => { try { localStorage.setItem('studyai.' + k, JSON.stringify(S[k])); return true; } catch { toast(t('storageFull')); return false; } };
 
   const t = (k, v = {}) => (I18N[S.lang][k] ?? I18N.en[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
+  t.raw = k => I18N[S.lang][k] ?? I18N.en[k];
   const book = id => S.books.find(b => b.id === id);
   const uid = () => crypto.randomUUID?.() ?? String(Date.now() + Math.random());
+
+  const icon = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+  const delBtn = (kind, id) => `<button class="x" data-del-${kind}="${id}" title="${esc(t('remove'))}" aria-label="${esc(t('remove'))}">${icon('x')}</button>`;
 
   let toastTimer;
   function toast(msg) {
@@ -34,7 +38,8 @@
     document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
     document.querySelectorAll('[data-i18n-placeholder]').forEach(e => e.placeholder = t(e.dataset.i18nPlaceholder));
     document.querySelectorAll('[data-i18n-title]').forEach(e => { e.title = t(e.dataset.i18nTitle); e.setAttribute('aria-label', e.title); });
-    document.querySelectorAll('#langs [data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === S.lang));
+    document.querySelectorAll('#langs [data-lang]').forEach(b => { const on = b.dataset.lang === S.lang; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    renderExample(0);
     $('#input').placeholder = t(S.cur?.bookId ? 'chatPh' : 'chatPhGeneral');
     render();
   }
@@ -65,21 +70,29 @@
   const stamp = s => s.updatedAt || s.createdAt;
 
   function renderSidebar() {
-    $('#books').innerHTML = S.books.map(b => `<li data-book="${b.id}" class="${S.cur?.bookId === b.id ? 'on' : ''}"><span class="t">📖 ${esc(b.title)}</span><button class="x" data-del-book="${b.id}" title="${esc(t('remove'))}" aria-label="${esc(t('remove'))}">✕</button></li>`).join('')
+    $('#books').innerHTML = S.books.map(b => `<li class="${S.cur?.bookId === b.id ? 'on' : ''}"><button class="open" data-book="${b.id}">${esc(b.title)}</button>${delBtn('book', b.id)}</li>`).join('')
       || `<li class="empty">${esc(t('noBooks'))}</li>`;
     const sessions = [...S.sessions].sort((a, b) => stamp(b) - stamp(a));
     $('#sessions').innerHTML = sessions.map(s => {
       const first = s.messages.find(m => m.role === 'user')?.content || '';
-      return `<li data-session="${s.id}" class="${S.cur?.id === s.id ? 'on' : ''}"><span class="t">${esc(sessionBook(s)?.title || t('generalQa'))}<small>${esc(first)}</small></span><button class="x" data-del-session="${s.id}" title="${esc(t('remove'))}" aria-label="${esc(t('remove'))}">✕</button></li>`;
+      return `<li class="${S.cur?.id === s.id ? 'on' : ''}"><button class="open" data-session="${s.id}">${esc(sessionBook(s)?.title || t('generalQa'))}<small>${esc(first)}</small></button>${delBtn('session', s.id)}</li>`;
     }).join('') || `<li class="empty">${esc(t('noHistory'))}</li>`;
   }
 
   function renderHome() {
-    const msgs = S.sessions.reduce((n, s) => n + s.messages.length, 0);
-    $('#stats').innerHTML = [[S.books.length, 'booksLabel'], [S.sessions.length, 'chatsLabel'], [msgs, 'messagesLabel']]
-      .map(([n, k]) => `<div class="stat"><b>${n}</b><small>${esc(t(k))}</small></div>`).join('');
-    $('#cards').innerHTML = S.books.map(b => `<article class="card" data-book="${b.id}" tabindex="0"><h4>${esc(b.title)}</h4><small>${esc(t('sections', {n: b.chapters.length}))}${b.pages > 1 ? ` · ${b.pages} p` : ''}</small><small>${esc(t('startChat'))} →</small><button class="x" data-del-book="${b.id}" title="${esc(t('remove'))}" aria-label="${esc(t('remove'))}">✕</button></article>`).join('')
-      || `<div class="empty-state"><b>${esc(t('noBooks'))}</b><br>${esc(t('noBooksHint'))}</div>`;
+    $('#shelf').hidden = !S.books.length;
+    $('#cards').innerHTML = S.books.map(b => `<article class="card"><button class="open" data-book="${b.id}"><span class="label"><b>${esc(b.title)}</b><small>${esc(t('sections', {n: b.chapters.length}).replace(/^1 sections$/, '1 section'))}${b.pages > 1 ? `, ${b.pages} p` : ''}</small></span></button>${delBtn('book', b.id)}</article>`).join('');
+  }
+
+  // Example page on the home screen: the line that answers the question gets marked. Prepared answers, no AI call.
+  function renderExample(pick) {
+    const ex = t.raw('example'), [, line, answer] = ex.qa[pick], out = $('#exAnswer');
+    $('#exTitle').textContent = ex.title;
+    $('#exText').innerHTML = ex.lines.map(l => `<span>${esc(l)}</span>`).join(' ');
+    $('#exQs').innerHTML = ex.qa.map(([q], i) => `<button type="button" data-ex="${i}" aria-pressed="${i === pick}">${esc(q)}</button>`).join('');
+    out.textContent = answer;
+    out.classList.remove('in'); void out.offsetWidth; out.classList.add('in'); // restart the reveal, and commit the unmarked state first
+    $('#exText').children[line]?.classList.add('on');
   }
 
   function renderMsgs(extra = '') {
@@ -88,8 +101,8 @@
     $('#quick').innerHTML = quick.map(([l, p]) => `<button type="button" data-q="${p}">${esc(t(l))}</button>`).join('');
     $('#msgs').innerHTML = (s.messages.length ? s.messages.map((m, i) => m.role === 'user'
       ? `<div class="msg user">${esc(m.content)}</div>`
-      : `<div class="msg ai">${md(m.content)}<button class="speak" data-speak="${i}" title="${esc(t('speak'))}" aria-label="${esc(t('speak'))}">🔊</button></div>`).join('')
-      : `<div class="welcome"><div class="big">${b ? '📖' : '💬'}</div><p>${esc(b ? t('welcomeBook', {title: b.title}) : t('welcomeGeneral'))}</p></div>`) + extra;
+      : `<div class="msg ai">${md(m.content)}<button class="speak" data-speak="${i}" title="${esc(t('speak'))}" type="button">${icon('listen')}${esc(t('speak'))}</button></div>`).join('')
+      : `<div class="welcome"><p>${esc(b ? t('welcomeBook', {title: b.title}) : t('welcomeGeneral'))}</p></div>`) + extra;
     const box = $('#msgs');
     box.scrollTop = box.scrollHeight;
   }
@@ -109,15 +122,22 @@
   function render() {
     $('#home').hidden = !!S.cur;
     $('#chat').hidden = !S.cur;
+    document.body.classList.toggle('at-home', !S.cur);
     renderTop(); renderSidebar();
     if (S.cur) renderMsgs(); else renderHome();
+  }
+
+  function menu(open) {
+    $('#side').classList.toggle('open', open);
+    $('#scrim').hidden = !open;
+    $('#menu').setAttribute('aria-expanded', open);
   }
 
   // ---------- chat ----------
   function openChat(bookId, sessionId) {
     S.cur = (sessionId && S.sessions.find(s => s.id === sessionId))
       || {id: uid(), bookId: bookId || null, messages: [], chapter: -1, createdAt: Date.now()};
-    $('#side').classList.remove('open');
+    menu(false);
     render();
     $('#input').focus();
   }
@@ -126,7 +146,7 @@
   function setBusy(on, label = '') {
     S.busy = on;
     $('#sendBtn').disabled = on;
-    return on ? renderMsgs(`<div class="msg ai typing"><span class="dots"><i></i><i></i><i></i></span><span id="typingText">${esc(label || t('thinking'))}</span></div>`) : null;
+    return on ? renderMsgs(`<div class="msg ai typing"><span id="typingText">${esc(label || t('thinking'))}</span></div>`) : null;
   }
 
   async function ask() {
@@ -145,7 +165,7 @@
       setBusy(false); renderMsgs(); renderSidebar();
     } catch (e) {
       setBusy(false);
-      renderMsgs(`<div class="msg ai err"><span>⚠️ ${esc(e.message)}</span><button class="btn small" id="retry">${esc(t('retry'))}</button></div>`);
+      renderMsgs(`<div class="msg ai err"><span>${esc(e.message)}</span><button class="btn" id="retry">${esc(t('retry'))}</button></div>`);
       $('#retry').onclick = ask;
     }
   }
@@ -163,7 +183,7 @@
     const box = $('#progress');
     box.hidden = !p;
     if (!p) return;
-    $('#bar').style.width = Math.round((p.frac ?? 0) * 100) + '%';
+    $('#bar').style.transform = `scaleX(${p.frac ?? 0})`;
     $('#progressText').textContent = p.msg;
   }
 
@@ -220,11 +240,15 @@
   const pickFile = () => $('#file').click();
 
   $('#file').onchange = e => handleFile(e.target.files[0]);
-  $('#addBook').onclick = () => { goHome(); $('#side').classList.remove('open'); pickFile(); };
+  $('#addBook').onclick = () => { goHome(); menu(false); pickFile(); };
   $('#newGeneral').onclick = () => openChat(null);
   $('#newChat').onclick = () => openChat(S.cur?.bookId);
-  $('.brand').onclick = e => { e.preventDefault(); goHome(); $('#side').classList.remove('open'); };
-  $('#menu').onclick = () => $('#side').classList.toggle('open');
+  $('.brand').onclick = e => { e.preventDefault(); goHome(); menu(false); };
+  $('#menu').onclick = () => { menu(true); $('.brand').focus(); };
+  $('#scrim').onclick = () => menu(false);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#side').classList.contains('open')) { menu(false); $('#menu').focus(); } });
+  $('#exQs').onclick = e => { const i = e.target.dataset.ex; if (i) { renderExample(+i); $(`[data-ex="${i}"]`).focus(); } };
+  $('#exUse').onclick = () => { const ex = t.raw('example'); addBook(ex.title, `${ex.title}\n\n${ex.lines.join(' ')}`, 1); };
   $('#drop').addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), pickFile()));
   ['dragover', 'dragenter'].forEach(ev => $('#drop').addEventListener(ev, e => { e.preventDefault(); $('#drop').classList.add('over'); }));
   ['dragleave', 'drop'].forEach(ev => $('#drop').addEventListener(ev, () => $('#drop').classList.remove('over')));
@@ -270,7 +294,6 @@
       else if (ss) openChat(null, ss.dataset.session);
     }
   });
-  $('#cards').addEventListener('keydown', e => { const c = e.target.closest('[data-book]'); if (c && e.key === 'Enter') openChat(c.dataset.book); });
 
   applyTheme(); applyI18n();
 })();

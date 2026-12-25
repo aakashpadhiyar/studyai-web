@@ -1,67 +1,89 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StudyAI – AI tutor for your books (English, हिन्दी, ગુજરાતી)</title>
-<meta name="description" content="Upload a PDF or a photo of a page and chat with an AI tutor that answers from your book in English, Hindi or Gujarati.">
+<title>StudyAI: ask questions about your own book in English, हिन्दी or ગુજરાતી</title>
+<meta name="description" content="Upload a PDF or a photo of a page and ask questions. StudyAI answers from your book in English, Hindi or Gujarati.">
+<link rel="canonical" href="https://aakashpadhiyar.github.io/studyai-web/">
+<meta property="og:title" content="StudyAI: ask questions about your own book">
+<meta property="og:description" content="Upload a PDF or a photo of a page and ask questions in English, Hindi or Gujarati.">
+<meta property="og:image" content="https://aakashpadhiyar.github.io/studyai-web/assets/icon-512.png">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-512.png">
+<link rel="preload" href="assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="at-home">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-ask" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-listen" viewBox="0 0 24 24"><path d="M4 9.5h4L13 5v14l-5-4.5H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol>
+</svg>
 <div class="app">
   <aside class="side" id="side">
-    <a class="brand" href="./" aria-label="StudyAI home"><img src="assets/icon.svg" alt="" width="36" height="36"><span>Study<b>AI</b></span></a>
-    <button class="btn primary" id="newGeneral">💬 <span data-i18n="generalQa"></span></button>
-    <button class="btn" id="addBook">＋ <span data-i18n="uploadBook"></span></button>
+    <a class="brand" href="./" aria-label="StudyAI home">StudyAI</a>
+    <button class="side-btn" id="addBook"><svg class="i"><use href="#i-plus"/></svg><span data-i18n="uploadBook"></span></button>
+    <button class="side-btn" id="newGeneral"><svg class="i"><use href="#i-ask"/></svg><span data-i18n="generalQa"></span></button>
 
-    <h6 data-i18n="booksLabel"></h6>
+    <h2 data-i18n="booksLabel"></h2>
     <ul class="list" id="books"></ul>
-    <h6 data-i18n="history"></h6>
+    <h2 data-i18n="history"></h2>
     <ul class="list" id="sessions"></ul>
 
     <div class="side-foot">
-      <div class="seg" role="group" aria-label="Language" id="langs">
-        <button data-lang="en">EN</button><button data-lang="hi" lang="hi">हिं</button><button data-lang="gu" lang="gu">ગુ</button>
-        <button id="themeBtn" data-i18n-title="theme" title="Theme" aria-label="Theme">◐</button>
+      <div class="langs" role="group" aria-label="Language" id="langs">
+        <button data-lang="en" lang="en" aria-label="English">EN</button><button data-lang="hi" lang="hi" aria-label="हिन्दी">हिं</button><button data-lang="gu" lang="gu" aria-label="ગુજરાતી">ગુ</button>
+        <button id="themeBtn" data-i18n-title="theme" title="Theme" aria-label="Theme"><svg class="i"><use href="#i-theme"/></svg></button>
       </div>
-      <div class="dev"><span data-i18n="developedBy"></span><a href="https://aakashpadhiyar.github.io/" target="_blank" rel="noopener">aakashpadhiyar</a></div>
+      <p class="dev"><span data-i18n="developedBy"></span> <a href="https://aakashpadhiyar.github.io/" target="_blank" rel="noopener">Aakash Padhiyar</a></p>
     </div>
   </aside>
+  <div id="scrim" hidden></div>
 
   <main>
     <header class="top">
-      <button class="icon-btn" id="menu" data-i18n-title="menu" aria-label="Menu">☰</button>
+      <button class="icon-btn" id="menu" data-i18n-title="menu" aria-label="Menu" aria-expanded="false" aria-controls="side"><svg class="i"><use href="#i-menu"/></svg></button>
       <h1 id="title">StudyAI</h1>
       <select id="chapter" aria-label="Chapter" hidden></select>
-      <button class="btn small" id="newChat" data-i18n-title="newChat" hidden>＋ <span data-i18n="newChat"></span></button>
+      <button class="btn" id="newChat" data-i18n-title="newChat" hidden><svg class="i"><use href="#i-plus"/></svg><span data-i18n="newChat"></span></button>
     </header>
 
     <section id="home">
-      <div class="hero">
-        <h2 data-i18n="tagline"></h2>
-        <p class="sub">PDF · photo · text &nbsp;→&nbsp; ask, learn, quiz — <span lang="hi">हिन्दी</span> · <span lang="gu">ગુજરાતી</span> · English</p>
+      <div class="open-spread">
+        <div>
+          <h2 data-i18n="tagline"></h2>
+          <p class="sub" data-i18n="sub"></p>
+          <label class="drop" id="drop" tabindex="0">
+            <input type="file" id="file" accept=".pdf,application/pdf,image/*,.txt,.md,text/plain" hidden>
+            <span class="btn primary" data-i18n="chooseFile"></span>
+            <small data-i18n="dropHint"></small>
+          </label>
+          <div class="progress" id="progress" hidden><div class="bar"><i id="bar"></i></div><p id="progressText" role="status"></p></div>
+          <details class="paste">
+            <summary data-i18n="pasteToggle"></summary>
+            <input id="pasteTitle" data-i18n-placeholder="titlePh" maxlength="80">
+            <textarea id="pasteText" rows="6" data-i18n-placeholder="pastePh"></textarea>
+            <button class="btn primary" id="pasteAdd" data-i18n="addBtn"></button>
+          </details>
+        </div>
+
+        <figure class="example" id="example">
+          <div class="leaf"><h3 id="exTitle"></h3><p id="exText"></p></div>
+          <div class="qs" id="exQs"></div>
+          <output id="exAnswer"></output>
+          <figcaption><span data-i18n="exNote"></span><button class="link" id="exUse" data-i18n="exUse"></button></figcaption>
+        </figure>
       </div>
 
-      <label class="drop" id="drop" tabindex="0">
-        <input type="file" id="file" accept=".pdf,application/pdf,image/*,.txt,.md,text/plain" hidden>
-        <span class="drop-icon">📚</span>
-        <b data-i18n="dropTitle"></b>
-        <small data-i18n="dropHint"></small>
-      </label>
-      <div class="progress" id="progress" hidden><div class="bar"><i id="bar"></i></div><p id="progressText"></p></div>
-
-      <details class="paste">
-        <summary data-i18n="pasteToggle"></summary>
-        <input id="pasteTitle" data-i18n-placeholder="titlePh" maxlength="80">
-        <textarea id="pasteText" rows="6" data-i18n-placeholder="pastePh"></textarea>
-        <button class="btn primary" id="pasteAdd" data-i18n="addBtn"></button>
-      </details>
-
-      <div class="stats" id="stats"></div>
-      <h3 data-i18n="recentBooks"></h3>
-      <div class="cards" id="cards"></div>
+      <div class="shelf" id="shelf" hidden>
+        <h3 data-i18n="recentBooks"></h3>
+        <div class="cards" id="cards"></div>
+      </div>
     </section>
 
     <section id="chat" hidden>
@@ -69,7 +91,7 @@
       <div class="quick" id="quick"></div>
       <form id="composer">
         <textarea id="input" rows="1" maxlength="4000"></textarea>
-        <button type="button" class="icon-btn" id="mic" data-i18n-title="mic" aria-label="Speak" hidden>🎤</button>
+        <button type="button" class="icon-btn" id="mic" data-i18n-title="mic" aria-label="Speak" hidden><svg class="i"><use href="#i-mic"/></svg></button>
         <button class="btn primary" id="sendBtn" data-i18n="send"></button>
       </form>
     </section>

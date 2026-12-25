@@ -64,7 +64,7 @@ Paste the printed URL into `const WORKER = ''` in `js/ai.js`.
 
 ## Credits
 
-PDF.js, Tesseract.js, the free Kilo and Pollinations AI gateways. Palette from the StudyAI mobile app.
+PDF.js, Tesseract.js, the free Kilo and Pollinations AI gateways. Set in [Anek](https://github.com/EkType/Anek) by Ek Type (SIL OFL), one family across Latin, Devanagari and Gujarati.
 
 ## Author
 

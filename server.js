@@ -2,7 +2,7 @@
 // Run: node server.js  → http://localhost:8765
 const http = require('http'), fs = require('fs'), path = require('path');
 const KILO = 'https://api.kilo.ai/api/openrouter/chat/completions';
-const TYPES = {'.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png'}; // only these are served
+const TYPES = {'.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2'}; // only these are served
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
